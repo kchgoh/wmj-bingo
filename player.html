@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WMJ Bingo - Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #000000;
+            color: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Top Banner */
+        .banner {
+            background-color: #0066CC;
+            padding: 15px 20px;
+            text-align: right;
+        }
+
+        .banner h1 {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* Main Container */
+        .container {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #0066CC;
+        }
+
+        /* Bingo Card */
+        .card-container {
+            width: 100%;
+            display: none;
+        }
+
+        .card-container.active {
+            display: block;
+        }
+
+        .bingo-card {
+            background-color: #FFFFFF;
+            border: 4px solid #000000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0;
+        }
+
+        /* Header Row (B I N G O) */
+        .card-header {
+            background-color: #000000;
+            color: #FFFFFF;
+            font-size: 32px;
+            font-weight: bold;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #000000;
+        }
+
+        /* Number Cells */
+        .card-cell {
+            background-color: #FFFFFF;
+            color: #000000;
+            font-size: 28px;
+            font-weight: bold;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #000000;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60px;
+        }
+
+        .card-cell:active {
+            transform: scale(0.95);
+        }
+
+        .card-cell.marked {
+            background-color: #FFD700;
+        }
+
+        .card-cell.free {
+            background-color: #E0E0E0;
+            font-size: 20px;
+            cursor: default;
+        }
+
+        .card-cell.free:active {
+            transform: none;
+        }
+
+        /* Card Info */
+        .card-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .timestamp {
+            font-size: 16px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .timestamp strong {
+            color: #0066CC;
+        }
+
+        /* Buttons */
+        button {
+            font-size: 20px;
+            padding: 18px 40px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #0066CC;
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background-color: #0052A3;
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background-color: #444;
+            color: #FFFFFF;
+            font-size: 16px;
+            padding: 12px 30px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .banner h1 {
+                font-size: 18px;
+            }
+
+            .card-header {
+                font-size: 24px;
+                padding: 10px;
+            }
+
+            .card-cell {
+                font-size: 22px;
+                padding: 15px;
+                min-height: 50px;
+            }
+
+            .card-cell.free {
+                font-size: 16px;
+            }
+
+            button {
+                font-size: 18px;
+                padding: 15px 30px;
+            }
+
+            .btn-secondary {
+                font-size: 14px;
+                padding: 10px 25px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .card-header {
+                font-size: 20px;
+                padding: 8px;
+            }
+
+            .card-cell {
+                font-size: 18px;
+                padding: 10px;
+                min-height: 45px;
+            }
+
+            .card-cell.free {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="banner">
+        <h1>WMJ</h1>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <button class="btn-primary" onclick="generateCard()">
+                Generate Card
+            </button>
+        </div>
+
+        <!-- Card Container -->
+        <div class="card-container" id="cardContainer">
+            <div class="bingo-card">
+                <div class="card-grid" id="cardGrid"></div>
+            </div>
+
+            <div class="card-info">
+                <div class="timestamp" id="timestamp"></div>
+                <button class="btn-secondary" onclick="confirmNewCard()">
+                    Generate New Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Card data structure
+        let cardData = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', loadCard);
+
+        function loadCard() {
+            const savedCard = localStorage.getItem('bingoCard');
+            if (savedCard) {
+                cardData = JSON.parse(savedCard);
+                displayCard();
+            }
+        }
+
+        function generateCard() {
+            // Generate random numbers for each column
+            const card = {
+                B: getRandomNumbers(1, 15, 5),
+                I: getRandomNumbers(16, 30, 5),
+                N: getRandomNumbers(31, 45, 4), // 4 numbers + FREE space
+                G: getRandomNumbers(46, 60, 5),
+                O: getRandomNumbers(61, 75, 5),
+                generatedAt: new Date().toISOString(),
+                marked: [] // Array of marked positions (e.g., "B-0", "I-2")
+            };
+
+            cardData = card;
+            saveCard();
+            displayCard();
+        }
+
+        function getRandomNumbers(min, max, count) {
+            const range = Array.from({length: max - min + 1}, (_, i) => min + i);
+            // Fisher-Yates shuffle
+            for (let i = range.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [range[i], range[j]] = [range[j], range[i]];
+            }
+            return range.slice(0, count).sort((a, b) => a - b);
+        }
+
+        function displayCard() {
+            // Hide welcome, show card
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('cardContainer').classList.add('active');
+
+            const grid = document.getElementById('cardGrid');
+            grid.innerHTML = '';
+
+            const letters = ['B', 'I', 'N', 'G', 'O'];
+
+            // Create header row
+            letters.forEach(letter => {
+                const headerCell = document.createElement('div');
+                headerCell.className = 'card-header';
+                headerCell.textContent = letter;
+                grid.appendChild(headerCell);
+            });
+
+            // Create number rows
+            for (let row = 0; row < 5; row++) {
+                letters.forEach((letter, colIndex) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'card-cell';
+
+                    // Check if this is the FREE space (center: row 2, col 2)
+                    if (row === 2 && colIndex === 2) {
+                        cell.textContent = 'FREE';
+                        cell.classList.add('free');
+                    } else {
+                        // Get number from card data
+                        let numberIndex = row;
+                        if (letter === 'N' && row > 2) {
+                            // Adjust index for N column (has only 4 numbers)
+                            numberIndex = row - 1;
+                        }
+
+                        const number = cardData[letter][numberIndex];
+                        cell.textContent = number;
+                        cell.dataset.position = `${letter}-${row}`;
+
+                        // Check if marked
+                        if (cardData.marked.includes(cell.dataset.position)) {
+                            cell.classList.add('marked');
+                        }
+
+                        // Add click handler
+                        cell.addEventListener('click', () => toggleMark(cell));
+                    }
+
+                    grid.appendChild(cell);
+                });
+            }
+
+            // Display timestamp
+            const timestamp = new Date(cardData.generatedAt);
+            const formattedTime = timestamp.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+            document.getElementById('timestamp').innerHTML = 
+                `<strong>Generated at:</strong> ${formattedTime}`;
+        }
+
+        function toggleMark(cell) {
+            const position = cell.dataset.position;
+
+            if (cell.classList.contains('marked')) {
+                // Unmark
+                cell.classList.remove('marked');
+                const index = cardData.marked.indexOf(position);
+                if (index > -1) {
+                    cardData.marked.splice(index, 1);
+                }
+            } else {
+                // Mark
+                cell.classList.add('marked');
+                cardData.marked.push(position);
+            }
+
+            saveCard();
+        }
+
+        function saveCard() {
+            localStorage.setItem('bingoCard', JSON.stringify(cardData));
+        }
+
+        function confirmNewCard() {
+            const confirmed = confirm(
+                'Are you sure? This will replace your current card and cannot be undone.'
+            );
+            if (confirmed) {
+                generateCard();
+            }
+        }
+    </script>
+</body>
+</html>
