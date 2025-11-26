@@ -93,7 +93,7 @@
 
         .bingo-card {
             background-color: #FFFFFF;
-            border: 4px solid #000000;
+            border: 3px solid #000000;
             border-radius: 6px;
             overflow: hidden;
             margin-bottom: 15px;
@@ -194,7 +194,8 @@
         .modal-message {
             color: #333;
             font-size: 16px;
-            line-height: 25px;
+            line-height: 1.5;
+            margin-bottom: 25px;
             text-align: center;
         }
 
@@ -364,7 +365,7 @@
 
             button {
                 font-size: 16px;
-                padding: 8px 20px;
+                padding: 12px 25px;
             }
 
             .btn-secondary {
@@ -624,6 +625,7 @@
             const letters = ['B', 'I', 'N', 'G', 'O'];
             const grid = [];
 
+            // Row 0-4, Col 0-4 (where col 0=B, 1=I, 2=N, 3=G, 4=O)
             for (let row = 0; row < 5; row++) {
                 grid[row] = [];
                 for (let col = 0; col < 5; col++) {
